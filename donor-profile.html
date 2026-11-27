@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donor Profile - Blood Connect</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px 14px;
+  font-family: Arial, sans-serif;
+  background: #fff1f2;
+  color: #333;
+}
+
+.container {
+  max-width: 500px;
+  margin: 15px auto;
+  padding: 24px 20px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px #00000012;
+}
+
+h1 {
+  color: #dc2626;
+  text-align: center;
+  font-size: 25px;
+  margin-top: 0;
+}
+
+.subtitle {
+  text-align: center;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.avatar {
+  display: block;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #ffe4e6;
+  font-size: 52px;
+  line-height: 120px;
+  text-align: center;
+}
+
+.name {
+  text-align: center;
+  font-size: 22px;
+  font-weight: bold;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.center { text-align: center; }
+
+.blood {
+  display: inline-block;
+  background: #ffe6e6;
+  color: #d71920;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-weight: bold;
+  margin: 4px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 50px;
+  font-weight: bold;
+  font-size: 14px;
+  margin: 4px;
+}
+.badge.pending  { background: #fef3c7; color: #92400e; }
+.badge.approved { background: #dcfce7; color: #166534; }
+.badge.rejected { background: #fee2e2; color: #991b1b; }
+
+.status-note {
+  margin: 14px 0 6px;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.status-note.pending  { background: #fffbeb; }
+.status-note.approved { background: #f0fdf4; }
+.status-note.rejected { background: #fef2f2; }
+
+.info {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #f1f1f1;
+  line-height: 1.5;
+}
+.info b { color: #555; }
+.info span { text-align: right; overflow-wrap: anywhere; }
+
+h2 {
+  font-size: 18px;
+  color: #dc2626;
+  margin: 26px 0 0;
+}
+
+label {
+  display: block;
+  margin: 14px 0 7px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px;
+  border: none;
+  border-radius: 9px;
+  background: #dc2626;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+}
+button:hover { background: #b91c1c; }
+
+button.secondary {
+  background: white;
+  color: #dc2626;
+  border: 1px solid #dc2626;
+  margin-top: 12px;
+}
+button.secondary:hover { background: #fff1f2; }
+
+#message {
+  margin-top: 14px;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.back {
+  display: block;
+  margin-top: 20px;
+  text-align: center;
+  color: #c62828;
+  text-decoration: none;
+}
+
+.link-btn {
+  display: block;
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 9px;
+  background: #dc2626;
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  font-size: 17px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- Donor না থাকলে -->
+  <div id="noProfile" style="display:none;">
+    <h1>🩸 Donor Profile</h1>
+    <p class="subtitle">কোনো প্রোফাইল খোলা নেই।<br>
+      এখনো রেজিস্ট্রেশন না করলে নিচের বাটনে ক্লিক করুন।
+      আগে করে থাকলে একই তথ্য দিয়ে আবার Registration করলে আপনার আগের প্রোফাইলে নিয়ে যাওয়া হবে।</p>
+    <a class="link-btn" href="donor-registration.html">Donor Registration</a>
+  </div>
+
+  <!-- Donor Profile -->
+  <div id="profile" style="display:none;">
+    <h1>🩸 My Donor Profile</h1>
+
+    <div id="avatarBox"></div>
+    <div class="name" id="pName"></div>
+
+    <div class="center">
+      <span class="blood" id="pBlood"></span>
+      <span class="badge" id="pBadge"></span>
+    </div>
+
+    <div class="status-note" id="statusNote"></div>
+
+    <div class="info"><b>Phone / ফোন</b><span id="pPhone"></span></div>
+    <div class="info"><b>Date of Birth / জন্মতারিখ</b><span id="pDob"></span></div>
+    <div class="info"><b>Age / বয়স</b><span id="pAge"></span></div>
+    <div class="info"><b>Gender / লিঙ্গ</b><span id="pGender"></span></div>
+    <div class="info"><b>NID / জন্ম নিবন্ধন</b><span id="pNid"></span></div>
+    <div class="info"><b>Address / ঠিকানা</b><span id="pAddress"></span></div>
+    <div class="info"><b>Registered / নিবন্ধনের তারিখ</b><span id="pCreated"></span></div>
+    <div class="info"><b>Last Donation / সর্বশেষ রক্তদান</b><span id="pLast"></span></div>
+
+    <h2>Update Last Blood Donation Date</h2>
+    <label for="newLast">নতুন রক্তদানের তারিখ / New Date</label>
+    <input type="text" id="newLast"
+           inputmode="numeric"
+           placeholder="dd/mm/yyyy"
+           maxlength="10"
+           pattern="\d{2}/\d{2}/\d{4}">
+    <button type="button" id="updateBtn">Update Date</button>
+
+    <div id="message" aria-live="polite"></div>
+
+    <button type="button" class="secondary" id="logoutBtn">Logout</button>
+  </div>
+
+  <a class="back" href="index.html">← মূল পেজে ফিরে যান</a>
+</div>
+
+<script src="donor-store.js"></script>
+<script>
+const newLast = document.getElementById("newLast");
+const messageBox = document.getElementById("message");
+
+const todayDate = new Date();
+todayDate.setHours(0, 0, 0, 0);
+
+function bnToEn(str) {
+  return str.replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d));
+}
+
+function formatDateInput(input, isDelete) {
+  const d = bnToEn(input.value).replace(/\D/g, "").slice(0, 8);
+  let out = d;
+  if (d.length > 4) {
+    out = d.slice(0, 2) + "/" + d.slice(2, 4) + "/" + d.slice(4);
+  } else if (d.length > 2) {
+    out = d.slice(0, 2) + "/" + d.slice(2);
+    if (d.length === 4 && !isDelete) out += "/";
+  } else if (d.length === 2 && !isDelete) {
+    out = d + "/";
+  }
+  input.value = out;
+}
+
+function parseDate(str) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str.trim());
+  if (!m) return null;
+  const day = Number(m[1]), month = Number(m[2]), year = Number(m[3]);
+  if (year < 1900) return null;
+  const d = new Date(year, month - 1, day);
+  if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return null;
+  return d;
+}
+
+function calcAge(iso) {
+  const birth = new Date(iso + "T00:00:00");
+  if (Number.isNaN(birth.getTime())) return "তথ্য নেই";
+  let years = todayDate.getFullYear() - birth.getFullYear();
+  const before =
+    todayDate.getMonth() < birth.getMonth() ||
+    (todayDate.getMonth() === birth.getMonth() && todayDate.getDate() < birth.getDate());
+  if (before) years--;
+  return years + " বছর";
+}
+
+
+const STATUS = {
+  pending: {
+    badge: "⏳ অনুমোদনের অপেক্ষায়",
+    note: "আপনার রেজিস্ট্রেশন যাচাই করা হচ্ছে। অনুমোদন হলে এখানে দেখতে পাবেন।"
+  },
+  approved: {
+    badge: "✅ অনুমোদিত",
+    note: "আপনার রেজিস্ট্রেশন অনুমোদিত হয়েছে। ধন্যবাদ, আপনি এখন রক্তদাতা হিসেবে তালিকাভুক্ত।"
+  },
+  rejected: {
+    badge: "❌ বাতিল",
+    note: "দুঃখিত, আপনার রেজিস্ট্রেশন অনুমোদন করা হয়নি। প্রয়োজনে কর্তৃপক্ষের সাথে যোগাযোগ করুন।"
+  }
+};
+
+let donor = null;
+
+function render() {
+  const st = STATUS[donor.status] || STATUS.pending;
+  const key = STATUS[donor.status] ? donor.status : "pending";
+
+  document.getElementById("avatarBox").innerHTML = donor.photo
+    ? '<img class="avatar" alt="Donor photo" src="' + bcSafe(donor.photo) + '">'
+    : '<div class="avatar">🩸</div>';
+
+  document.getElementById("pName").textContent = donor.name;
+  document.getElementById("pBlood").textContent = donor.blood;
+
+  const badge = document.getElementById("pBadge");
+  badge.textContent = st.badge;
+  badge.className = "badge " + key;
+
+  const note = document.getElementById("statusNote");
+  note.textContent = st.note;
+  note.className = "status-note " + key;
+
+  document.getElementById("pPhone").textContent = donor.phone;
+  document.getElementById("pDob").textContent = bcToDisplay(donor.dob);
+  document.getElementById("pAge").textContent = calcAge(donor.dob);
+  document.getElementById("pGender").textContent = donor.gender;
+  document.getElementById("pNid").textContent = donor.nid;
+  document.getElementById("pAddress").textContent = donor.thana + ", " + donor.district;
+  document.getElementById("pCreated").textContent =
+    bcToDisplay((donor.createdAt || "").slice(0, 10));
+  document.getElementById("pLast").textContent = bcToDisplay(donor.lastDate);
+}
+
+bcApi("/api/donors/me").then(function (r) {
+  if (!r.ok) {
+    document.getElementById("noProfile").style.display = "block";
+    return;
+  }
+  donor = r.data;
+  document.getElementById("profile").style.display = "block";
+  render();
+});
+
+newLast.addEventListener("input", function (e) {
+  const isDelete = !!(e.inputType && e.inputType.startsWith("delete"));
+  formatDateInput(newLast, isDelete);
+});
+
+function showMsg(text, ok) {
+  messageBox.style.color = ok ? "#166534" : "#b91c1c";
+  messageBox.textContent = text;
+}
+
+document.getElementById("updateBtn").addEventListener("click", function () {
+  const d = parseDate(newLast.value);
+  if (!d) return showMsg("সঠিক তারিখ লিখুন (dd/mm/yyyy), যেমন 10/08/2026।", false);
+  if (d > todayDate) return showMsg("রক্তদানের তারিখ ভবিষ্যতের হতে পারে না।", false);
+  if (d < new Date(donor.dob + "T00:00:00")) return showMsg("রক্তদানের তারিখ জন্মতারিখের আগে হতে পারে না।", false);
+
+  bcApi("/api/donors/me/last-date", { lastDate: bcToIso(newLast.value) }).then(function (r) {
+    if (!r.ok) return showMsg(r.error || "আপডেট করা যায়নি।", false);
+    donor = r.data;
+    render();
+    newLast.value = "";
+    showMsg("সর্বশেষ রক্তদানের তারিখ আপডেট হয়েছে। ✅", true);
+  });
+});
+
+document.getElementById("logoutBtn").addEventListener("click", function () {
+  bcApi("/api/donors/logout", {}).then(function () {
+    window.location.href = "index.html";
+  });
+});
+</script>
+
+</body>
+</html>

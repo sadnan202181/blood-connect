@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Donor Approval</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px 12px; background: #fff1f2; font-family: Arial, sans-serif; color: #333; }
+.container { max-width: 650px; margin: auto; padding: 20px; background: white; border-radius: 16px; box-shadow: 0 4px 18px #00000012; }
+h1 { text-align: center; color: #dc2626; font-size: 24px; margin-top: 0; }
+.note { background: #fffbeb; padding: 10px; border-radius: 8px; font-size: 13px; line-height: 1.6; }
+.card { border: 1px solid #e5e5e5; border-radius: 10px; padding: 14px; margin-top: 14px; }
+.card h3 { margin: 0 0 8px; color: #d91e26; overflow-wrap: anywhere; }
+.row { margin: 5px 0; font-size: 14px; overflow-wrap: anywhere; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 50px; font-size: 13px; font-weight: bold; }
+.pending { background: #fef3c7; color: #92400e; }
+.approved { background: #dcfce7; color: #166534; }
+.rejected { background: #fee2e2; color: #991b1b; }
+.btns { display: flex; gap: 10px; margin-top: 12px; }
+button { flex: 1; padding: 11px; border: none; border-radius: 8px; color: white; font-size: 15px; cursor: pointer; }
+.ok { background: #16a34a; } .no { background: #dc2626; }
+.empty { text-align: center; color: #777; padding: 25px 0; }
+input, textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; font-family: inherit; }
+.main { background: #dc2626; width: 100%; margin-top: 10px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.stat { text-align: center; border-radius: 12px; padding: 12px 4px; cursor: pointer; border: 2px solid transparent; user-select: none; }
+.stat .num { font-size: 28px; font-weight: bold; line-height: 1.2; }
+.stat .lbl { font-size: 12px; line-height: 1.4; }
+.stat.pending { background: #fef3c7; color: #92400e; }
+.stat.approved { background: #dcfce7; color: #166534; }
+.stat.rejected { background: #fee2e2; color: #991b1b; }
+.stat.on { border-color: currentColor; box-shadow: 0 3px 10px #0002; }
+.opt { border-top: 1px solid #eee; margin-top: 14px; padding-top: 12px; }
+.opt input, .opt select { margin-top: 8px; }
+.paste { margin-top: 10px; font-size: 14px; }
+.paste summary { cursor: pointer; color: #b91c1c; font-weight: bold; }
+.hint { font-size: 13px; color: #666; margin: 4px 0; }
+.mrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f1f1f1; font-size: 14px; overflow-wrap: anywhere; }
+.mrow button { flex: none; width: 40px; padding: 8px; background: #fee2e2; color: #991b1b; }
+table.pv { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+table.pv td, table.pv th { border: 1px solid #eee; padding: 5px; text-align: left; overflow-wrap: anywhere; }
+.back { display: block; margin-top: 20px; text-align: center; color: #c62828; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🛠 Donor Approval (Admin)</h1>
+  <p class="note">এই পেজ শুধু Admin-এর জন্য। প্রবেশ করতে Admin পাসওয়ার্ড দিন।</p>
+  <div id="loginBox">
+    <input type="password" id="pw" placeholder="Admin Password" autocomplete="current-password">
+    <button class="main" id="loginBtn">Login</button>
+    <p id="loginMsg" style="color:#b91c1c;font-size:14px"></p>
+  </div>
+  <div id="panel" style="display:none">
+    <div class="stats">
+      <div class="stat pending" data-tab="pending" role="button" tabindex="0"><div class="num" id="nPending">0</div><div class="lbl">⏳ অপেক্ষায়<br>Pending</div></div>
+      <div class="stat approved" data-tab="approved" role="button" tabindex="0"><div class="num" id="nApproved">0</div><div class="lbl">✅ অনুমোদিত<br>Approved</div></div>
+      <div class="stat rejected" data-tab="rejected" role="button" tabindex="0"><div class="num" id="nRejected">0</div><div class="lbl">❌ বাতিল<br>Rejected</div></div>
+    </div>
+    <div id="list"></div>
+
+    <div class="card">
+      <h3>👥 Member তালিকা (Receiver Login এর জন্য)</h3>
+      <div class="row" id="memCount"></div>
+
+      <div class="opt">
+        <b>১) ফাইল থেকে Import (PDF / Excel / CSV)</b>
+        <p class="hint">ফাইলে ID/Roll আর নাম থাকতে হবে। নিচে ফাইলের সবার পরিচয় কী, সেটা বেছে নিন।</p>
+        <select id="fileType">
+          <option value="student">Student / শিক্ষার্থী</option>
+          <option value="teacher">Teacher / শিক্ষক</option>
+          <option value="staff">Staff / কর্মচারী</option>
+        </select>
+        <input type="file" id="memFile" accept=".pdf,.xlsx,.csv,.txt">
+        <details class="paste">
+          <summary>📋 ফাইল না খুললে: কপি-পেস্ট করুন</summary>
+          <p class="hint">Excel/PDF/Word থেকে ID ও নামের সারিগুলো কপি করে নিচে পেস্ট করুন (প্রতি লাইনে একজন)।</p>
+          <textarea id="pasteBox" rows="5" placeholder="1001  Abdul Karim&#10;1002  Fatima Begum"></textarea>
+          <button class="main" id="pasteBtn" type="button">পড়ুন</button>
+        </details>
+        <div id="preview"></div>
+        <button class="main" id="confirmBtn" style="display:none">✔ নিশ্চিত করে Import করুন</button>
+      </div>
+
+      <div class="opt">
+        <b>২) একজন একজন করে যোগ করুন</b>
+        <select id="oneType">
+          <option value="student">Student / শিক্ষার্থী</option>
+          <option value="teacher">Teacher / শিক্ষক</option>
+          <option value="staff">Staff / কর্মচারী</option>
+        </select>
+        <input type="text" id="oneId" placeholder="ID / Roll নম্বর" autocomplete="off">
+        <input type="text" id="oneName" placeholder="পূর্ণ নাম" autocomplete="off">
+        <button class="main" id="addBtn">➕ যোগ করুন</button>
+      </div>
+      <div class="row" id="importMsg"></div>
+
+      <div class="opt">
+        <b>🔍 তালিকা দেখুন / মুছুন</b>
+        <input type="search" id="memSearch" placeholder="নাম বা ID দিয়ে খুঁজুন">
+        <div id="memList"></div>
+      </div>
+    </div>
+  </div>
+  <a class="back" href="index.html">← মূল পেজে ফিরে যান</a>
+</div>
+<script src="donor-store.js"></script>
+<script src="members-import.js"></script>
+<script>
+const LABEL = { pending: "⏳ অপেক্ষায়", approved: "✅ অনুমোদিত", rejected: "❌ বাতিল" };
+const TYPE_BN = { student: "শিক্ষার্থী", teacher: "শিক্ষক", staff: "কর্মচারী" };
+
+function show() {
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("panel").style.display = "block";
+  render(); counts(); loadMembers();
+}
+
+async function counts() {
+  const r = await bcApi("/api/admin/members");
+  if (!r.ok) return;
+  document.getElementById("memCount").textContent = r.data.length
+    ? r.data.map(function (x) { return (TYPE_BN[x.type] || x.type) + ": " + x.c; }).join(" | ")
+    : "এখনো কোনো Member নেই। নিচে যোগ করুন।";
+}
+
+let ALL = [], tab = "pending";
+const EMPTY = { pending: "অপেক্ষায় কোনো রেজিস্ট্রেশন নেই।", approved: "এখনো কোনো অনুমোদিত Donor নেই।", rejected: "কোনো বাতিল রেজিস্ট্রেশন নেই।" };
+
+function draw() {
+  ["pending", "approved", "rejected"].forEach(function (s) {
+    document.getElementById("n" + s[0].toUpperCase() + s.slice(1)).textContent =
+      ALL.filter(function (d) { return d.status === s; }).length;
+  });
+  document.querySelectorAll(".stat").forEach(function (el) { el.classList.toggle("on", el.dataset.tab === tab); });
+  const list = document.getElementById("list");
+  if (!tab) { list.innerHTML = ""; return; }
+  const donors = ALL.filter(function (d) { return d.status === tab; });
+  if (!donors.length) { list.innerHTML = '<div class="empty">' + EMPTY[tab] + '</div>'; return; }
+  list.innerHTML = donors.map(function (d) {
+    const okBtn = d.status !== "approved" ? '<button class="ok" data-id="' + bcSafe(d.id) + '" data-s="approved">✔ Approve</button>' : "";
+    const noBtn = d.status !== "rejected" ? '<button class="no" data-id="' + bcSafe(d.id) + '" data-s="rejected">✖ Reject</button>' : "";
+    return '<div class="card">' +
+      '<h3>' + bcSafe(d.name) + ' (' + bcSafe(d.blood) + ')</h3>' +
+      '<div class="row"><span class="badge ' + bcSafe(d.status) + '">' + (LABEL[d.status] || d.status) + '</span></div>' +
+      '<div class="row"><b>Phone:</b> ' + bcSafe(d.phone) + '</div>' +
+      '<div class="row"><b>NID:</b> ' + bcSafe(d.nid) + '</div>' +
+      '<div class="row"><b>Gender:</b> ' + bcSafe(d.gender) + '</div>' +
+      '<div class="row"><b>DOB:</b> ' + bcToDisplay(d.dob) + ' | <b>Last Donate:</b> ' + bcToDisplay(d.lastDate) + '</div>' +
+      '<div class="row"><b>Address:</b> ' + bcSafe(d.thana) + ', ' + bcSafe(d.district) + '</div>' +
+      '<div class="btns">' + okBtn + noBtn + '</div></div>';
+  }).join("");
+}
+
+async function render() {
+  const r = await bcApi("/api/admin/donors");
+  if (r.status === 401) { location.reload(); return; }
+  ALL = r.data || [];
+  draw();
+}
+
+document.querySelector(".stats").addEventListener("click", function (e) {
+  const el = e.target.closest(".stat");
+  if (!el) return;
+  tab = tab === el.dataset.tab ? "" : el.dataset.tab;   // আবার চাপলে তালিকা বন্ধ
+  draw();
+});
+
+document.getElementById("list").addEventListener("click", async function (e) {
+  const b = e.target.closest("button[data-id]");
+  if (!b) return;
+  await bcApi("/api/admin/donors/" + b.dataset.id + "/status", { status: b.dataset.s });
+  render();
+});
+
+document.getElementById("loginBtn").addEventListener("click", async function () {
+  const r = await bcApi("/api/admin/login", { password: document.getElementById("pw").value });
+  if (r.ok) show(); else document.getElementById("loginMsg").textContent = r.error || "লগইন হয়নি।";
+});
+document.getElementById("pw").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") document.getElementById("loginBtn").click();
+});
+
+function loadPdfLib() {
+  return new Promise(function (res, rej) {
+    if (window.pdfjsLib) return res();
+    const s = document.createElement("script");
+    if (window.parent !== window && parent.__pdfSrc) {
+      s.text = parent.__pdfSrc; document.head.appendChild(s);
+      return window.pdfjsLib ? res() : rej(new Error("pdf"));
+    }
+    s.src = "pdf-bundle.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+  });
+}
+const importMsg = document.getElementById("importMsg");
+let pending = [];
+
+function showPreview(r) {
+  const pv = document.getElementById("preview"), btn = document.getElementById("confirmBtn");
+  pending = []; btn.style.display = "none";
+  if (r.error || !r.rows.length) { pv.innerHTML = "❌ " + bcSafe(r.error || "কোনো ID পাওয়া যায়নি। ফরম্যাট দেখুন।"); return; }
+  pending = r.rows;
+  pv.innerHTML = "✅ <b>" + pending.length + " জন</b> পাওয়া গেছে। প্রথম কয়েকজন দেখে নিন:" +
+    '<table class="pv"><tr><th>ID</th><th>নাম</th></tr>' +
+    pending.slice(0, 5).map(function (x) { return "<tr><td>" + bcSafe(x.id) + "</td><td>" + bcSafe(x.name) + "</td></tr>"; }).join("") + "</table>";
+  btn.style.display = "block";
+}
+document.getElementById("pasteBtn").addEventListener("click", function () {
+  importMsg.textContent = "";
+  showPreview(BCM.fromText(document.getElementById("pasteBox").value, document.getElementById("fileType").value));
+});
+
+document.getElementById("memFile").addEventListener("change", async function () {
+  const file = this.files[0], pv = document.getElementById("preview"), btn = document.getElementById("confirmBtn");
+  pending = []; btn.style.display = "none"; importMsg.textContent = "";
+  if (!file) { pv.innerHTML = ""; return; }
+  pv.innerHTML = "⏳ ফাইল পড়া হচ্ছে...";
+  try {
+    const r = await BCM.readFile(file, document.getElementById("fileType").value, loadPdfLib);
+    showPreview(r);
+  } catch (e) {
+    pv.innerHTML = "❌ ফাইল পড়া যায়নি। অন্য ফরম্যাটে (Excel/CSV) চেষ্টা করুন।";
+  }
+});
+
+document.getElementById("confirmBtn").addEventListener("click", async function () {
+  const r = await bcApi("/api/admin/members/import", { rows: pending });
+  importMsg.textContent = r.ok ? "✅ " + r.data.imported + " জন যোগ/আপডেট হয়েছে।" : (r.error || "ব্যর্থ");
+  if (r.ok) {
+    pending = []; this.style.display = "none";
+    document.getElementById("preview").innerHTML = ""; document.getElementById("memFile").value = ""; document.getElementById("pasteBox").value = "";
+    counts(); loadMembers();
+  }
+});
+
+document.getElementById("addBtn").addEventListener("click", async function () {
+  const id = document.getElementById("oneId").value.trim(), name = document.getElementById("oneName").value.trim();
+  if (!id) { importMsg.textContent = "❌ ID নম্বর দিন।"; return; }
+  const r = await bcApi("/api/admin/members/import", { rows: [{ type: document.getElementById("oneType").value, id: id, name: name }] });
+  importMsg.textContent = r.ok && r.data.imported ? "✅ যোগ হয়েছে: " + id : "❌ যোগ করা যায়নি।";
+  if (r.ok && r.data.imported) { document.getElementById("oneId").value = ""; document.getElementById("oneName").value = ""; counts(); loadMembers(); }
+});
+
+async function loadMembers() {
+  const q = document.getElementById("memSearch").value.trim();
+  const r = await bcApi("/api/admin/members/list?q=" + encodeURIComponent(q));
+  if (!r.ok) return;
+  document.getElementById("memList").innerHTML = r.data.rows.length
+    ? r.data.rows.map(function (m) {
+        return '<div class="mrow"><span><b>' + bcSafe(m.id) + '</b> — ' + bcSafe(m.name || "(নাম নেই)") + ' <small>(' + (TYPE_BN[m.type] || m.type) + ')</small></span>' +
+          '<button data-t="' + bcSafe(m.type) + '" data-i="' + bcSafe(m.id) + '" aria-label="মুছুন">✖</button></div>';
+      }).join("") + (r.data.total > r.data.rows.length ? '<p class="hint">মোট ' + r.data.total + ' জন। খুঁজে বাকিদের দেখুন।</p>' : "")
+    : '<p class="hint">কোনো Member পাওয়া যায়নি।</p>';
+}
+let st; document.getElementById("memSearch").addEventListener("input", function () { clearTimeout(st); st = setTimeout(loadMembers, 250); });
+document.getElementById("memList").addEventListener("click", async function (e) {
+  const b = e.target.closest("button[data-i]");
+  if (!b) return;
+  if (!b.dataset.sure) {
+    b.dataset.sure = "1"; b.textContent = "মুছবেন?"; b.style.width = "auto";
+    setTimeout(function () { delete b.dataset.sure; b.textContent = "✖"; b.style.width = ""; }, 3000);
+    return;
+  }
+  await bcApi("/api/admin/members/delete", { type: b.dataset.t, id: b.dataset.i });
+  counts(); loadMembers();
+});
+
+bcApi("/api/admin/members").then(function (r) { if (r.ok) show(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donor Registration - Blood Connect</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px 14px;
+  font-family: Arial, sans-serif;
+  background: #fff1f2;
+  color: #333;
+}
+
+.container {
+  max-width: 500px;
+  margin: 15px auto;
+  padding: 24px 20px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px #00000012;
+}
+
+h1 {
+  color: #dc2626;
+  text-align: center;
+  font-size: 25px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #666;
+  margin-bottom: 25px;
+}
+
+label {
+  display: block;
+  margin: 17px 0 7px;
+  font-weight: bold;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 16px;
+  background: white;
+}
+
+input[type="file"] {
+  padding: 10px;
+}
+
+small {
+  color: #777;
+}
+
+button {
+  width: 100%;
+  margin-top: 24px;
+  padding: 14px;
+  border: none;
+  border-radius: 9px;
+  background: #dc2626;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #b91c1c;
+}
+
+#photoPreview {
+  display: none;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  margin-top: 12px;
+  border-radius: 50%;
+}
+
+#message {
+  margin-top: 18px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.back {
+  display: block;
+  margin-top: 20px;
+  text-align: center;
+  color: #c62828;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🩸 Donor Registration</h1>
+<p class="subtitle">Blood Connect-এ রক্তদাতা হিসেবে নিবন্ধন করুন</p>
+
+<form id="donorForm">
+
+  <label for="name">Donor Name / পূর্ণ নাম *</label>
+  <input type="text" id="name" name="name"
+         placeholder="আপনার পূর্ণ নাম লিখুন" required>
+
+  <label for="dob">Date of Birth / জন্মতারিখ *</label>
+  <input type="text" id="dob" name="dob"
+         inputmode="numeric"
+         placeholder="dd/mm/yyyy"
+         maxlength="10"
+         pattern="\d{2}/\d{2}/\d{4}"
+         title="দিন/মাস/সাল ফরম্যাটে লিখুন, যেমন 25/03/2000"
+         autocomplete="bday"
+         required>
+  
+
+  <label for="age">Age / বয়স *</label>
+  <input type="number" id="age" name="age"
+         min="18" max="100"
+         placeholder="বয়স লিখুন" required>
+
+  <label for="nid">NID Number / Birth Certificate Number / এনআইডি বা জন্ম নিবন্ধন নম্বর *</label>
+  <input type="text" id="nid" name="nid"
+         placeholder="১০, ১৩ বা ১৭ সংখ্যার নম্বর লিখুন" required>
+
+  <label for="lastDate">Last Blood Donation Date / সর্বশেষ রক্তদানের তারিখ *</label>
+  <input type="text" id="lastDate" name="lastDate"
+         inputmode="numeric"
+         placeholder="dd/mm/yyyy"
+         maxlength="10"
+         pattern="\d{2}/\d{2}/\d{4}"
+         title="দিন/মাস/সাল ফরম্যাটে লিখুন, যেমন 10/08/2025"
+         required>
+
+  <label for="district">District / জেলা</label>
+      <select id="district" required>
+        <option value="">জেলা নির্বাচন করুন</option>
+        <option>Dhaka</option>
+      </select>
+
+      <label for="thana">Thana / থানা</label>
+      <select id="thana" required>
+        <option value="">থানা নির্বাচন করুন</option>
+      </select>
+
+  <label for="phone">Phone Number / ফোন নম্বর *</label>
+  <input type="tel" id="phone" name="phone"
+         placeholder="01XXXXXXXXX"
+         pattern="01[0-9]{9}"
+         title="১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর লিখুন"
+         required>
+
+  <label for="blood">Blood Group / রক্তের গ্রুপ *</label>
+  <select id="blood" name="blood" required>
+    <option value="">রক্তের গ্রুপ নির্বাচন করুন</option>
+    <option>A+</option>
+    <option>A-</option>
+    <option>B+</option>
+    <option>B-</option>
+    <option>AB+</option>
+    <option>AB-</option>
+    <option>O+</option>
+    <option>O-</option>
+  </select>
+
+  <label for="gender">Gender / লিঙ্গ *</label>
+  <select id="gender" name="gender" required>
+    <option value="">লিঙ্গ নির্বাচন করুন</option>
+    <option value="পুরুষ">পুরুষ</option>
+    <option value="নারী">নারী</option>
+    <option value="অন্যান্য">অন্যান্য</option>
+  </select>
+
+  <label for="photo">Donor Photo / ছবি (ঐচ্ছিক)</label>
+  <input type="file" id="photo" name="photo"
+         accept="image/*">
+  <small>ছবি দেওয়া বাধ্যতামূলক নয়।</small>
+  <img id="photoPreview" alt="Donor photo preview">
+
+  <button type="submit">Register as Donor</button>
+
+</form>
+
+<div id="message" aria-live="polite"></div>
+
+<a class="back" href="donor-profile.html">আগে রেজিস্ট্রেশন করেছেন? আপনার প্রোফাইল দেখুন</a>
+
+<a class="back" href="index.html">← মূল পেজে ফিরে যান</a>
+
+</div>
+
+<script src="donor-store.js"></script>
+<script>
+bcFillThanas(document.getElementById("thana"));
+const form = document.getElementById("donorForm");
+const dob = document.getElementById("dob");
+const age = document.getElementById("age");
+const lastDate = document.getElementById("lastDate");
+const photo = document.getElementById("photo");
+const preview = document.getElementById("photoPreview");
+const submitBtn = form.querySelector("button[type=submit]");
+
+// আজকের তারিখ (সময় বাদ দিয়ে)
+const todayDate = new Date();
+todayDate.setHours(0, 0, 0, 0);
+
+// বাংলা সংখ্যা (০-৯) কে ইংরেজি সংখ্যায় রূপান্তর
+function bnToEn(str) {
+  return str.replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d));
+}
+
+// লেখার সময়ই স্ল্যাশ বসায়: দিন (২ সংখ্যা) লিখলেই "/", মাস (২ সংখ্যা) লিখলেই "/"
+// মুছার সময় (backspace) স্ল্যাশ আবার জোর করে বসায় না
+function formatDateInput(input, isDelete) {
+  const d = bnToEn(input.value).replace(/\D/g, "").slice(0, 8);
+  let out = d;
+
+  if (d.length > 4) {
+    out = d.slice(0, 2) + "/" + d.slice(2, 4) + "/" + d.slice(4);
+  } else if (d.length > 2) {
+    out = d.slice(0, 2) + "/" + d.slice(2);
+    if (d.length === 4 && !isDelete) out += "/";
+  } else if (d.length === 2 && !isDelete) {
+    out = d + "/";
+  }
+
+  input.value = out;
+}
+
+// "dd/mm/yyyy" থেকে আসল Date বানায়; তারিখ ভুল হলে null
+function parseDate(str) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str.trim());
+  if (!m) return null;
+
+  const day = Number(m[1]);
+  const month = Number(m[2]);
+  const year = Number(m[3]);
+
+  if (year < 1900) return null;
+
+  const d = new Date(year, month - 1, day);
+  if (
+    d.getFullYear() !== year ||
+    d.getMonth() !== month - 1 ||
+    d.getDate() !== day
+  ) {
+    return null; // যেমন 31/02/2000
+  }
+  return d;
+}
+
+function calcAge(birth) {
+  let years = todayDate.getFullYear() - birth.getFullYear();
+  const beforeBirthday =
+    todayDate.getMonth() < birth.getMonth() ||
+    (todayDate.getMonth() === birth.getMonth() &&
+     todayDate.getDate() < birth.getDate());
+  if (beforeBirthday) years--;
+  return years;
+}
+
+[dob, lastDate].forEach(function (input) {
+  input.addEventListener("input", function (e) {
+    const isDelete = !!(e.inputType && e.inputType.startsWith("delete"));
+    formatDateInput(input, isDelete);
+  });
+});
+
+// জন্মতারিখ ঠিকঠাক লিখলে বয়স নিজে বসে যাবে
+dob.addEventListener("input", function () {
+  const birth = parseDate(dob.value);
+  if (birth && birth <= todayDate) {
+    const years = calcAge(birth);
+    age.value = years >= 0 ? years : "";
+  } else {
+    age.value = "";
+  }
+});
+
+photo.addEventListener("change", function () {
+  const file = photo.files[0];
+
+  if (!file) {
+    preview.style.display = "none";
+    preview.removeAttribute("src");
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    alert("একটি ছবি নির্বাচন করুন।");
+    photo.value = "";
+    preview.style.display = "none";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("ছবির সাইজ ৫ MB-এর মধ্যে রাখুন।");
+    photo.value = "";
+    preview.style.display = "none";
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+});
+
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  if (!form.reportValidity()) return;
+
+  // জন্মতারিখ যাচাই
+  const birth = parseDate(dob.value);
+  if (!birth) {
+    alert("সঠিক জন্মতারিখ লিখুন (dd/mm/yyyy), যেমন 25/03/2000।");
+    return;
+  }
+  if (birth > todayDate) {
+    alert("জন্মতারিখ ভবিষ্যতের হতে পারে না।");
+    return;
+  }
+
+  // সর্বশেষ রক্তদানের তারিখ যাচাই
+  const last = parseDate(lastDate.value);
+  if (!last) {
+    alert("সঠিক রক্তদানের তারিখ লিখুন (dd/mm/yyyy), যেমন 10/08/2025।");
+    return;
+  }
+  if (last > todayDate) {
+    alert("রক্তদানের তারিখ ভবিষ্যতের হতে পারে না।");
+    return;
+  }
+  if (last < birth) {
+    alert("রক্তদানের তারিখ জন্মতারিখের আগে হতে পারে না।");
+    return;
+  }
+
+  // NID বা জন্ম নিবন্ধন নম্বর সঠিক ১০, ১৩ বা ১৭ ডিজিটের কিনা তা চেক করা হচ্ছে
+  const nidValue = document.getElementById("nid").value.trim();
+  const nidPattern = /^(\d{10}|\d{13}|\d{17})$/;
+
+  if (!nidPattern.test(nidValue)) {
+    alert("দয়া করে সঠিক ১০, ১৩ অথবা ১৭ সংখ্যার এনআইডি বা জন্ম নিবন্ধন নম্বর লিখুন।");
+    return;
+  }
+
+  if (Number(age.value) < 18) {
+    alert("রেজিস্ট্রেশনের জন্য কমপক্ষে ১৮ বছর হতে হবে।");
+    return;
+  }
+
+  const data = {
+    name: document.getElementById("name").value.trim(),
+    dob: bcToIso(dob.value),
+    nid: nidValue,
+    lastDate: bcToIso(lastDate.value),
+    district: document.getElementById("district").value,
+    thana: document.getElementById("thana").value,
+    phone: document.getElementById("phone").value.trim(),
+    blood: document.getElementById("blood").value,
+    gender: document.getElementById("gender").value
+  };
+
+  submitBtn.disabled = true;
+  bcPhotoToDataUrl(photo.files[0]).then(function (photoData) {
+    data.photo = photoData;
+    return bcApi("/api/donors/register", data);
+  }).then(function (r) {
+    submitBtn.disabled = false;
+    if (!r.ok) return alert(r.error || "রেজিস্ট্রেশন করা যায়নি।");
+    alert(r.data.existing
+      ? "আপনি আগেই রেজিস্ট্রেশন করেছেন। আপনার প্রোফাইলে নিয়ে যাওয়া হচ্ছে।"
+      : "Registration Complete! ধন্যবাদ। আপনার প্রোফাইল তৈরি হয়েছে, অনুমোদনের অপেক্ষায় আছে।");
+    window.location.href = "donor-profile.html";
+  });
+});
+</script>
+
+</body>
+</html>
